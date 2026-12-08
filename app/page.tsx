@@ -257,7 +257,7 @@ export default function KitchenDashboard() {
     .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
   return (
-    <div className="min-h-screen bg-[#F5F7F9] text-slate-800 flex flex-col select-none">
+    <div className="min-h-screen bg-[#F5F7F9] text-slate-800 flex flex-col select-none overflow-x-hidden">
       {/* TOP STATUS BAR */}
       <header className="bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3 flex items-center justify-between sticky top-0 z-20">
         <div className="flex items-center gap-2.5 sm:gap-3">
@@ -592,7 +592,7 @@ export default function KitchenDashboard() {
                   value={groceryInput}
                   onChange={(e) => setGroceryInput(e.target.value)}
                   placeholder="Add to grocery list..."
-                  className="w-full bg-[#F8FAFC] border border-slate-200/90 rounded-xl pl-10 pr-16 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:bg-white transition"
+                  className="w-full bg-[#F8FAFC] border border-slate-200/90 rounded-xl pl-10 pr-16 py-3 text-base text-slate-800 placeholder-slate-400 focus:outline-none focus:border-slate-400 focus:bg-white transition"
                 />
                 {groceryInput.trim() && (
                   <button
@@ -698,7 +698,7 @@ export default function KitchenDashboard() {
                   value={reminderInput}
                   onChange={(e) => setReminderInput(e.target.value)}
                   placeholder="Type reminder..."
-                  className="flex-1 bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-slate-400"
+                  className="flex-1 bg-[#F8FAFC] border border-slate-200 rounded-xl px-3.5 py-2.5 text-base text-slate-800 focus:outline-none focus:border-slate-400"
                   autoFocus
                 />
                 <button
