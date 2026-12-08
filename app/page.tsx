@@ -278,8 +278,16 @@ export default function KitchenDashboard() {
     setShowTimerModal(false);
   };
 
+  if (!now) {
+    return (
+      <div className="min-h-screen bg-[#F5F7F9] flex items-center justify-center text-slate-400 text-sm">
+        Loading Kitchen Hub...
+      </div>
+    );
+  }
+
   // Build Monday - Sunday week columns
-  const current = now || new Date();
+  const current = now;
   const dayOfWeek = current.getDay();
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
   const monday = new Date(
@@ -360,19 +368,15 @@ export default function KitchenDashboard() {
           <div className="lg:col-span-4 flex flex-col justify-between px-1 py-1">
             <div>
               <div className="text-5xl xl:text-[54px] font-bold tracking-tight text-slate-900 leading-none tabular-nums">
-                {now
-                  ? now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-                  : '--:--'}
+                {now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
               </div>
               <div className="text-sm text-slate-500 mt-1.5 font-medium">
-                {now
-                  ? now.toLocaleDateString([], {
-                      weekday: 'long',
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })
-                  : ''}
+                {now.toLocaleDateString([], {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
               </div>
               <div className="text-xl font-semibold text-slate-800 mt-4">
                 {greeting}, Kitchen Hub
