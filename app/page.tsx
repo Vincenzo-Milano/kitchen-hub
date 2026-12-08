@@ -13,7 +13,6 @@ import {
   Plus,
   Check,
   Trash2,
-  Lock,
   RefreshCw,
   Timer,
   Pause,
@@ -81,10 +80,6 @@ function getGroceryCategory(text: string): { label: string; style: string } {
 }
 
 export default function KitchenDashboard() {
-  const [unlocked, setUnlocked] = useState(false);
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
-
   const [now, setNow] = useState<Date | null>(null);
   const [items, setItems] = useState<KitchenItem[]>([]);
   const [groceryInput, setGroceryInput] = useState('');
@@ -94,7 +89,6 @@ export default function KitchenDashboard() {
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [weather, setWeather] = useState<WeatherData | null>(null);
 
-  // Kitchen Timers state
   const [timers, setTimers] = useState<KitchenTimer[]>([
     {
       id: 'default-1',
@@ -109,11 +103,11 @@ export default function KitchenDashboard() {
   const [newTimerMins, setNewTimerMins] = useState('15');
   const audioCtxRef = useRef<AudioContext | null>(null);
 
-  const requiredPin = process.env.NEXT_PUBLIC_FAMILY_PIN || '1234';
-
   const playChime = useCallback(() => {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!audioCtxRef.current) audioCtxRef.current = new AudioCtx();
       const ctx = audioCtxRef.current;
       const osc = ctx.createOscillator();
@@ -132,9 +126,6 @@ export default function KitchenDashboard() {
   }, []);
 
   useEffect(() => {
-    const saved = localStorage.getItem('kitchen_hub_pin');
-    if (saved === requiredPin) setUnlocked(true);
-
     setNow(new Date());
     const interval = setInterval(() => {
       setNow(new Date());
@@ -151,19 +142,7 @@ export default function KitchenDashboard() {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [requiredPin, playChime]);
-
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pinInput === requiredPin) {
-      localStorage.setItem('kitchen_hub_pin', pinInput);
-      setUnlocked(true);
-      setPinError(false);
-    } else {
-      setPinError(true);
-      setPinInput('');
-    }
-  };
+  }, [playChime]);
 
   const fetchItems = useCallback(async () => {
     const { data } = await supabase
@@ -175,7 +154,6 @@ export default function KitchenDashboard() {
   }, []);
 
   useEffect(() => {
-    if (!unlocked) return;
     fetchItems();
 
     const channel = supabase
@@ -193,7 +171,7 @@ export default function KitchenDashboard() {
       supabase.removeChannel(channel);
       clearInterval(heartbeat);
     };
-  }, [unlocked, fetchItems]);
+  }, [fetchItems]);
 
   const fetchExternalData = useCallback(async () => {
     try {
@@ -242,11 +220,10 @@ export default function KitchenDashboard() {
   }, []);
 
   useEffect(() => {
-    if (!unlocked) return;
     fetchExternalData();
     const interval = setInterval(fetchExternalData, 1000 * 60 * 15);
     return () => clearInterval(interval);
-  }, [unlocked, fetchExternalData]);
+  }, [fetchExternalData]);
 
   const addItem = async (type: 'grocery' | 'reminder', text: string) => {
     const trimmed = text.trim();
@@ -301,50 +278,15 @@ export default function KitchenDashboard() {
     setShowTimerModal(false);
   };
 
-  if (!unlocked) {
-    return (
-      <div className="min-h-screen bg-[#F5F7F9] text-slate-900 flex items-center justify-center p-6">
-        <form
-          onSubmit={handleUnlock}
-          className="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-8 space-y-5 shadow-sm"
-        >
-          <div className="flex items-center gap-3 text-slate-900">
-            <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center">
-              <Lock className="w-5 h-5 text-slate-700" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">KITCHEN HUB</h1>
-              <p className="text-xs text-slate-500">Enter family PIN to unlock</p>
-            </div>
-          </div>
-          <input
-            type="password"
-            inputMode="numeric"
-            value={pinInput}
-            onChange={(e) => setPinInput(e.target.value)}
-            placeholder="••••"
-            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-2xl tracking-[0.4em] text-center focus:outline-none focus:border-slate-400"
-            autoFocus
-          />
-          {pinError && (
-            <p className="text-rose-500 text-xs text-center">Incorrect PIN. Try again.</p>
-          )}
-          <button
-            type="submit"
-            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl text-base transition"
-          >
-            Unlock Display
-          </button>
-        </form>
-      </div>
-    );
-  }
-
   // Build Monday - Sunday week columns
   const current = now || new Date();
   const dayOfWeek = current.getDay();
   const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-  const monday = new Date(current.getFullYear(), current.getMonth(), current.getDate() + diffToMonday);
+  const monday = new Date(
+    current.getFullYear(),
+    current.getMonth(),
+    current.getDate() + diffToMonday
+  );
   const weekDays = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
@@ -502,7 +444,8 @@ export default function KitchenDashboard() {
               {weekDays.map((day) => {
                 const isToday = day.toDateString() === current.toDateString();
                 const isPast =
-                  day < new Date(current.getFullYear(), current.getMonth(), current.getDate());
+                  day <
+                  new Date(current.getFullYear(), current.getMonth(), current.getDate());
 
                 const dayEvents = events.filter(
                   (ev) => new Date(ev.start).toDateString() === day.toDateString()
@@ -843,7 +786,9 @@ export default function KitchenDashboard() {
                 const formatted = `${mins}:${secs.toString().padStart(2, '0')}`;
                 const pct =
                   t.totalSeconds > 0
-                    ? Math.round(((t.totalSeconds - t.remainingSeconds) / t.totalSeconds) * 100)
+                    ? Math.round(
+                        ((t.totalSeconds - t.remainingSeconds) / t.totalSeconds) * 100
+                      )
                     : 100;
 
                 return (
@@ -909,7 +854,7 @@ export default function KitchenDashboard() {
                 );
               })}
 
-              {/* QUICK PRESET BUTTONS CARD (MATCHES BOTTOM-RIGHT GRID IN MOCKUP) */}
+              {/* QUICK PRESET BUTTONS CARD */}
               <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-[0_1px_3px_rgba(0,0,0,0.03)]">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                   QUICK COOKING PRESETS
